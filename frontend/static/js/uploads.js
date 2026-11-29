@@ -134,7 +134,7 @@ function showQuiz() {
           <div class="quiz-options">
             ${q.options.map((option, optIndex) => `
               <label class="quiz-option">
-                <input type="radio" name="question${index}" value="${option}" data-correct="${q.correct}">
+                <input type="radio" name="question${index}" value="${optIndex}" data-text="${option}" data-correct="${q.correct}">
                 <span>${option}</span>
               </label>
             `).join('')}
@@ -184,16 +184,18 @@ function checkAnswers() {
         const radio = label.querySelector('input');
         label.classList.remove('correct', 'incorrect');
         
-        if (radio.value === correctAnswer) {
+        const isCorrect = String(radio.value) === String(correctAnswer) || radio.dataset.text === correctAnswer;
+        if (isCorrect) {
           label.classList.add('correct');
         }
         
-        if (radio.checked && radio.value !== correctAnswer) {
+        if (radio.checked && !isCorrect) {
           label.classList.add('incorrect');
         }
       });
       
-      if (userAnswer === correctAnswer) {
+      const userIsCorrect = String(userAnswer) === String(correctAnswer) || (selectedRadio && selectedRadio.dataset.text === correctAnswer);
+      if (userIsCorrect) {
         score++;
       }
     }

@@ -5,7 +5,6 @@ from rest_framework.response import Response
 from .models import Document
 from ai_engine.text_extractor import extract_text
 from ai_engine.summarizer import summarize
-from ai_engine.summarizer_hf import summarize_with_hf
 from ai_engine.quiz_generator import generate_quiz
 import os
 
@@ -41,19 +40,15 @@ def upload_document(request):
         # Extract text from the uploaded file
         try:
             text = extract_text(file)
+            # Update extracted_text in DB
+            doc.extracted_text = text
+            doc.save(update_fields=['extracted_text'])
             
-            # Choose AI provider based on environment variable
-            ai_provider = os.getenv("AI_PROVIDER", "huggingface").lower()
+            # Default to local ollama provider
+            ai_provider = os.getenv("AI_PROVIDER", "ollama").lower()
             
-            if ai_provider == "openai" and os.getenv("OPENAI_API_KEY"):
-                summary = summarize(text)
-                quiz = generate_quiz(text)
-            elif ai_provider == "huggingface" or os.getenv("HF_API_KEY"):
-                summary = summarize_with_hf(text)
-                quiz = generate_quiz(text)
-            else:
-                summary = summarize(text)  # Falls back to mock
-                quiz = generate_quiz(text)
+            summary = summarize(text)
+            quiz = generate_quiz(text)
                 
         except Exception as e:
             text = ""
@@ -67,10 +62,11 @@ def upload_document(request):
             "summary": summary,
             "quiz": quiz,
             "extracted_text_length": len(text),
-            "ai_provider": os.getenv("AI_PROVIDER", "huggingface")
+            "ai_provider": os.getenv("AI_PROVIDER", "ollama")
         })
     except Exception as e:
         return Response({"error": f"Upload error: {str(e)}"}, status=500)
+
 @csrf_exempt
 @api_view(['DELETE'])
 def delete_document(request, doc_id):
