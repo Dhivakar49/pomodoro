@@ -1,25 +1,34 @@
 {% extends 'base.html' %}
 {% block page_title %}Tasks{% endblock %}
 {% block content %}
+<div id="taskStatusBanner" class="status-banner" style="display: none;" role="status" aria-live="polite">
+  <div class="status-banner-body">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+    <span id="taskStatusText"></span>
+  </div>
+  <button type="button" class="status-banner-close" onclick="document.getElementById('taskStatusBanner').style.display='none'" aria-label="Dismiss notice">×</button>
+</div>
+
 <div class="card">
   <div class="card-head">
     <div>
       <div class="eyebrow">Plan your day</div>
       <h2 class="card-title">Add a new task</h2>
+      <p class="card-sub">Estimate how many 25-minute Pomodoro sprints you need and set a priority.</p>
     </div>
   </div>
 
   <div class="task-input-section">
     <div class="field grow">
-      <label>Task name</label>
-      <input id="taskName" placeholder="e.g. Write project proposal">
+      <label for="taskName">Task name</label>
+      <input id="taskName" type="text" placeholder="e.g. Review Machine Learning lecture notes" maxlength="200">
     </div>
     <div class="field">
-      <label>Pomodoros</label>
-      <input id="taskPomodoros" type="number" min="1" value="1">
+      <label for="taskPomodoros">Pomodoros</label>
+      <input id="taskPomodoros" type="number" min="1" max="50" value="1">
     </div>
     <div class="field">
-      <label>Priority</label>
+      <label for="taskPriority">Priority</label>
       <div class="select-wrap">
         <select id="taskPriority">
           <option value="low">Low</option>
@@ -30,12 +39,12 @@
       </div>
     </div>
     <div class="field">
-      <label>Due date</label>
+      <label for="taskDueDate">Due date (optional)</label>
       <input id="taskDueDate" type="date">
     </div>
-    <button class="btn btn-primary tall" onclick="addTask()">
+    <button type="button" id="addTaskBtn" class="btn btn-primary tall" onclick="addTask()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>
-      Add task
+      <span>Add task</span>
     </button>
   </div>
 </div>
@@ -43,14 +52,26 @@
 <div class="card">
   <div class="card-head">
     <div>
-      <div class="eyebrow">Backlog</div>
+      <div class="eyebrow">Backlog &amp; Progress</div>
       <h2 class="card-title">Your tasks</h2>
     </div>
-    <div class="chip-row">
-      <span class="chip active">All</span>
-      <span class="chip">High</span>
-      <span class="chip">Today</span>
-      <span class="chip">Completed</span>
+    <div class="chip-row" id="taskFilterRow" role="tablist" aria-label="Filter tasks">
+      <button type="button" class="chip active" data-filter="all" role="tab" aria-selected="true">
+        <span>All</span>
+        <span class="chip-count" id="countAll">0</span>
+      </button>
+      <button type="button" class="chip" data-filter="high" role="tab" aria-selected="false">
+        <span>High Priority</span>
+        <span class="chip-count" id="countHigh">0</span>
+      </button>
+      <button type="button" class="chip" data-filter="today" role="tab" aria-selected="false">
+        <span>Due Today</span>
+        <span class="chip-count" id="countToday">0</span>
+      </button>
+      <button type="button" class="chip" data-filter="completed" role="tab" aria-selected="false">
+        <span>Completed</span>
+        <span class="chip-count" id="countCompleted">0</span>
+      </button>
     </div>
   </div>
   <ul id="taskList" class="task-list"></ul>
@@ -58,5 +79,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/js/tasks.js"></script>
+<script src="/static/js/tasks.js?v=6"></script>
 {% endblock %}

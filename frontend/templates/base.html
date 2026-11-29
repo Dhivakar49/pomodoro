@@ -3,30 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}FocusAI — Deep Work, Smarter{% endblock %}</title>
-  <meta name="description" content="FocusAI — a professional Pomodoro & AI study workspace.">
+  <title>{% block title %}FocusAI — Deep Work & AI Study Workspace{% endblock %}</title>
+  <meta name="description" content="FocusAI — a modern Pomodoro timer, task manager, and AI study assistant.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/style.css?v=2">
+  <link rel="stylesheet" href="/static/css/style.css?v=6">
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-mark">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2"></path><path d="M9 2h6"></path></svg>
-        </div>
-        <div>
-          <div class="brand-name">FocusAI</div>
-          <div class="brand-sub">Deep work workspace</div>
-        </div>
+    <aside class="sidebar" aria-label="Primary Sidebar">
+      <div class="brand-row">
+        <a href="/" class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2"></path><path d="M9 2h6"></path></svg>
+          </div>
+          <div>
+            <div class="brand-name">FocusAI</div>
+            <div class="brand-sub">AI Study &amp; Focus Suite</div>
+          </div>
+        </a>
       </div>
 
-      <nav class="nav">
+      <div class="nav-section-label">Workspace</div>
+      <nav class="nav" aria-label="Main Navigation">
         <a href="/" data-route="/" class="nav-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
-          <span>Timer</span>
+          <span>Focus Timer</span>
         </a>
         <a href="/tasks/" data-route="/tasks/" class="nav-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
@@ -34,7 +37,7 @@
         </a>
         <a href="/uploads/" data-route="/uploads/" class="nav-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M9 14l2 2 4-4"></path></svg>
-          <span>Documents & AI</span>
+          <span>Documents &amp; AI</span>
         </a>
         <a href="/analytics/" data-route="/analytics/" class="nav-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M7 15l4-4 4 4 5-6"></path></svg>
@@ -44,10 +47,13 @@
 
       <div class="side-footer">
         <div class="pro-card">
-          <div class="pro-title">Focus streak</div>
-          <div class="pro-value" id="streakBadge">0 days</div>
-          <div class="pro-bar"><span style="width: 35%"></span></div>
-          <div class="pro-hint">Keep going. Consistency beats intensity.</div>
+          <div class="pro-head">
+            <div class="pro-title">Focus progress</div>
+            <span class="pro-badge" id="sidebarMinutesBadge">0m logged</span>
+          </div>
+          <div class="pro-value" id="streakBadge">0 sessions</div>
+          <div class="pro-bar" role="progressbar" aria-label="Daily focus goal progress"><span id="sidebarFocusBar" style="width: 0%"></span></div>
+          <div class="pro-hint" id="sidebarFocusHint">Complete a 25m Pomodoro to build momentum.</div>
         </div>
       </div>
     </aside>
@@ -55,20 +61,22 @@
     <main class="main">
       <header class="topbar">
         <div>
-          <div class="crumb">Workspace</div>
+          <div class="crumb">FocusAI Workspace</div>
           <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
         </div>
         <div class="top-actions">
-          <div class="search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
-            <input placeholder="Quick search…">
-            <kbd>⌘K</kbd>
-          </div>
-          <button class="icon-btn" title="Notifications">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>
-            <span class="dot"></span>
-          </button>
-          <div class="avatar">FA</div>
+          <a href="/" id="topbarActiveTaskPill" class="active-task-banner-pill" style="display: none;" title="Click to return to Focus Timer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+            <span id="topbarActiveTaskText">Focusing</span>
+          </a>
+          <a href="/tasks/" class="quick-nav-btn" title="Manage Tasks">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>
+            <span>New Task</span>
+          </a>
+          <a href="/uploads/" class="quick-nav-btn" title="Upload Notes & Ask AI">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <span>Ask Documents</span>
+          </a>
         </div>
       </header>
 
@@ -77,20 +85,144 @@
       </section>
 
       <footer class="foot">
-        <span>© FocusAI</span>
-        <span class="sep">•</span>
-        <span>Built for deep, focused work</span>
+        <div>
+          <span>© FocusAI</span>
+          <span> · </span>
+          <span>Local AI Study &amp; Deep Work Assistant</span>
+        </div>
+        <div class="foot-links">
+          <a href="/">Timer</a>
+          <a href="/tasks/">Tasks</a>
+          <a href="/uploads/">Documents &amp; AI</a>
+          <a href="/analytics/">Analytics</a>
+        </div>
       </footer>
     </main>
   </div>
 
+  <!-- Global Accessible Confirmation Modal -->
+  <div id="confirmModalBackdrop" class="modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card">
+      <h3 id="confirmModalTitle" class="modal-title">Confirm action</h3>
+      <p id="confirmModalDesc" class="modal-desc">Are you sure you want to continue?</p>
+      <div class="modal-actions">
+        <button type="button" id="confirmModalCancelBtn" class="btn btn-secondary btn-sm">Cancel</button>
+        <button type="button" id="confirmModalConfirmBtn" class="btn btn-danger btn-sm">Delete</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // Highlight active nav
     (function(){
+      // 1. Highlight active navigation link
       const path = window.location.pathname;
       document.querySelectorAll('.nav-item').forEach(a => {
-        if (a.getAttribute('data-route') === path) a.classList.add('active');
+        if (a.getAttribute('data-route') === path) {
+          a.classList.add('active');
+          a.setAttribute('aria-current', 'page');
+        }
       });
+
+      // 2. Sync active task indicator in topbar
+      window.syncTopbarActiveTask = function() {
+        const pill = document.getElementById('topbarActiveTaskPill');
+        const text = document.getElementById('topbarActiveTaskText');
+        if (!pill || !text) return;
+        const activeTitle = localStorage.getItem('activeTaskTitle');
+        if (activeTitle) {
+          text.textContent = 'Active: ' + activeTitle;
+          pill.style.display = 'inline-flex';
+        } else {
+          pill.style.display = 'none';
+        }
+      };
+      window.syncTopbarActiveTask();
+
+      // 3. Populate sidebar Focus Progress card from /api/analytics/
+      window.refreshSidebarStats = async function() {
+        try {
+          const res = await fetch('/api/analytics/');
+          if (!res.ok) return;
+          const data = await res.json();
+          const sessions = Number(data.total_sessions || 0);
+          const minutes = Number(data.total_minutes || 0);
+          const completedTasks = Number(data.tasks_completed || 0);
+
+          const streakEl = document.getElementById('streakBadge');
+          const minBadgeEl = document.getElementById('sidebarMinutesBadge');
+          const barEl = document.getElementById('sidebarFocusBar');
+          const hintEl = document.getElementById('sidebarFocusHint');
+
+          if (streakEl) {
+            streakEl.textContent = sessions === 1 ? '1 session' : `${sessions} sessions`;
+          }
+          if (minBadgeEl) {
+            minBadgeEl.textContent = `${minutes}m logged`;
+          }
+          if (barEl) {
+            // Progress towards a 4-session (100 min) daily focus milestone
+            const pct = Math.min(100, Math.round((minutes / 100) * 100));
+            barEl.style.width = `${pct}%`;
+          }
+          if (hintEl) {
+            if (sessions > 0) {
+              hintEl.textContent = `${completedTasks} task${completedTasks === 1 ? '' : 's'} completed · Keep up the deep work!`;
+            } else {
+              hintEl.textContent = 'Complete a 25m Pomodoro to build momentum.';
+            }
+          }
+        } catch (err) {
+          // Ignore silent background fetch errors
+        }
+      };
+      window.refreshSidebarStats();
+
+      // 4. Global Confirmation Modal helper
+      let pendingConfirmCallback = null;
+      const backdrop = document.getElementById('confirmModalBackdrop');
+      const titleEl = document.getElementById('confirmModalTitle');
+      const descEl = document.getElementById('confirmModalDesc');
+      const cancelBtn = document.getElementById('confirmModalCancelBtn');
+      const confirmBtn = document.getElementById('confirmModalConfirmBtn');
+
+      function closeConfirmModal() {
+        if (backdrop) backdrop.style.display = 'none';
+        pendingConfirmCallback = null;
+      }
+
+      if (cancelBtn) cancelBtn.addEventListener('click', closeConfirmModal);
+      if (backdrop) {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeConfirmModal();
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && backdrop && backdrop.style.display !== 'none') {
+          closeConfirmModal();
+        }
+      });
+      if (confirmBtn) {
+        confirmBtn.addEventListener('click', () => {
+          const cb = pendingConfirmCallback;
+          closeConfirmModal();
+          if (typeof cb === 'function') cb();
+        });
+      }
+
+      window.confirmAction = function(options) {
+        if (!backdrop) {
+          if (window.confirm(options.message || 'Are you sure?')) {
+            if (typeof options.onConfirm === 'function') options.onConfirm();
+          }
+          return;
+        }
+        titleEl.textContent = options.title || 'Confirm action';
+        descEl.textContent = options.message || 'Are you sure you want to continue?';
+        confirmBtn.textContent = options.confirmLabel || 'Delete';
+        pendingConfirmCallback = options.onConfirm || null;
+        backdrop.style.display = 'flex';
+        confirmBtn.focus();
+      };
     })();
   </script>
   {% block scripts %}{% endblock %}

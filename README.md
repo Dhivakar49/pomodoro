@@ -21,12 +21,14 @@ A modern, feature-rich Pomodoro timer application with AI-powered document analy
 - Pomodoro count per task
 - Progress visualization
 
-### 📄 AI-Powered Document Analysis
-- Upload PDF, DOC, DOCX, TXT files
-- Automatic text extraction with OCR support
-- AI-generated summaries (OpenAI/Hugging Face)
-- Interactive quiz generation
-- Document library management
+### 📄 AI-Powered Document Analysis & RAG Chat
+- Upload PDF, DOCX, and TXT files (with 10 MB size limit and format validation)
+- Automatic text extraction (`PyPDF2` and `python-docx`)
+- Local AI-generated summaries using Ollama (`llama3.2:3b`)
+- Interactive vertical-card quiz generation
+- Persistent vector indexing with ChromaDB and Ollama embeddings (`nomic-embed-text`, 768 dimensions)
+- Multi-turn **Ask Your Documents (RAG)** chat interface with source citations, follow-up query rewriting, and document/owner isolation
+- Complete document library management with synchronized database, media, and ChromaDB vector cleanup
 
 ### 📊 Analytics Dashboard
 - Total sessions completed
@@ -45,6 +47,12 @@ A modern, feature-rich Pomodoro timer application with AI-powered document analy
 ### Prerequisites
 - Python 3.11+
 - pip package manager
+- [Ollama](https://ollama.com/) installed and running locally for AI summarization, quiz generation, embeddings, and RAG chat:
+  ```bash
+  ollama pull llama3.2:3b
+  ollama pull nomic-embed-text
+  ollama serve
+  ```
 - (Optional) PostgreSQL for production
 
 ### Local Development
@@ -106,20 +114,27 @@ See [RENDER_DEPLOYMENT.md](RENDER_DEPLOYMENT.md) for complete deployment instruc
 
 ```
 pomodoro/
-├── ai_engine/              # AI processing modules
+├── ai_engine/              # AI & RAG processing modules
+│   ├── chunker.py          # Boundary-aware text chunking
+│   ├── embedder.py         # Ollama nomic-embed-text embedding service
+│   ├── ollama_client.py    # Local Ollama HTTP client & health check
+│   ├── prompts.py          # Grounded AI & RAG prompt templates
 │   ├── quiz_generator.py   # Quiz generation logic
+│   ├── rag_evaluator.py    # RAG retrieval & answer evaluation suite
+│   ├── rag_service.py      # Multi-turn RAG question-answering service
 │   ├── summarizer.py       # Text summarization
-│   ├── text_extractor.py   # PDF/OCR extraction
-│   └── prompts.py          # AI prompts
+│   ├── text_extractor.py   # PDF/DOCX/TXT text extraction
+│   └── vector_store.py     # Persistent ChromaDB vector store
 ├── analytics/              # Analytics app
-├── backend/                # Django settings
-├── documents/              # Document management
+├── backend/                # Django settings & root URLs
+├── chroma_db/              # Persistent local ChromaDB storage (git-ignored)
+├── documents/              # Document management & RAG API endpoints
 ├── frontend/               # Templates & static files
 │   ├── static/
 │   │   ├── css/           # Styles
 │   │   └── js/            # JavaScript
 │   └── templates/         # HTML templates
-├── media/                  # User uploads
+├── media/                  # User uploads (git-ignored)
 ├── pomodoro/              # Pomodoro timer app
 ├── tasks/                 # Task management app
 ├── .env.example           # Environment template
@@ -128,6 +143,7 @@ pomodoro/
 ├── manage.py             # Django management
 ├── Procfile              # Process file
 ├── render.yaml           # Render configuration
+├── RENDER_DEPLOYMENT.md  # Render deployment & Ollama/ChromaDB hosting guide
 ├── requirements.txt      # Python dependencies
 └── README.md            # This file
 ```
@@ -136,16 +152,21 @@ pomodoro/
 
 ### Environment Variables
 
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `SECRET_KEY` | Django secret key | Yes |
-| `DEBUG` | Debug mode (False in production) | Yes |
-| `DATABASE_URL` | PostgreSQL connection string | Production |
-| `OPENAI_API_KEY` | OpenAI API key | Optional* |
-| `AI_PROVIDER` | AI provider (openai/huggingface) | Optional |
-| `HF_API_KEY` | Hugging Face API key | Optional* |
+| Variable | Description | Default / Example |
+|----------|-------------|-------------------|
+| `SECRET_KEY` | Django secret key | Required in production |
+| `DEBUG` | Debug mode (`True` locally, `False` in production) | `False` |
+| `ALLOWED_HOSTS` | Comma-separated allowed hosts | `localhost,127.0.0.1` |
+| `DATABASE_URL` | PostgreSQL connection string (Render production) | SQLite (`db.sqlite3`) locally |
+| `AI_PROVIDER` | Active AI backend | `ollama` |
+| `OLLAMA_BASE_URL` | Base URL for Ollama server | `http://127.0.0.1:11434` |
+| `OLLAMA_MODEL` | Ollama generation model | `llama3.2:3b` |
+| `OLLAMA_EMBED_MODEL` | Ollama embedding model (768-dim) | `nomic-embed-text` |
+| `CHROMA_DB_DIR` | Persistent ChromaDB directory path | `<BASE_DIR>/chroma_db` |
+| `CHROMA_COLLECTION_NAME` | ChromaDB collection name | `focusai_documents` |
+| `RAG_MAX_DISTANCE` | Maximum cosine distance threshold for RAG retrieval | `0.48` |
 
-*At least one AI provider key is needed for document analysis features
+> **Hosted Deployment Note:** On Render, `localhost:11434` refers to the Render container itself, not your local machine. Core productivity features (Authentication, Dashboard, Pomodoro Timer, Tasks, Analytics, and Document Upload/Text Extraction) work out-of-the-box on Render, while AI features (Summary, Quiz, Embeddings, and RAG Chat) require `OLLAMA_BASE_URL` to point to a reachable remote Ollama instance. See [RENDER_DEPLOYMENT.md](RENDER_DEPLOYMENT.md) for full details.
 
 ### Database
 
@@ -165,11 +186,11 @@ pomodoro/
 - Modern CSS (Glassmorphism)
 - Vanilla JS (no frameworks)
 
-**AI/ML:**
-- OpenAI GPT API
-- Hugging Face Transformers
-- PyPDF2 (PDF processing)
-- Pytesseract (OCR)
+**AI/ML & Vector Search:**
+- Ollama (`llama3.2:3b` for generation, `nomic-embed-text` for 768-dim embeddings)
+- ChromaDB (Persistent vector database with cosine distance search)
+- PyPDF2 & python-docx (PDF/DOCX/TXT document extraction)
+- Legacy optional fallbacks: OpenAI GPT API / Hugging Face Inference API
 
 **Deployment:**
 - Render (Platform)

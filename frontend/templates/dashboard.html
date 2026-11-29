@@ -1,6 +1,14 @@
 {% extends 'base.html' %}
 {% block page_title %}Focus Timer{% endblock %}
 {% block content %}
+<div id="timerStatusBanner" class="status-banner success" style="display: none;" role="status" aria-live="polite">
+  <div class="status-banner-body">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+    <span id="timerStatusText">Session completed!</span>
+  </div>
+  <button type="button" class="status-banner-close" onclick="document.getElementById('timerStatusBanner').style.display='none'" aria-label="Dismiss notice">×</button>
+</div>
+
 <div class="grid timer-grid">
   <div class="card timer-card">
     <div class="card-head">
@@ -8,10 +16,10 @@
         <div class="eyebrow">Pomodoro session</div>
         <h2 class="card-title">Stay in the zone</h2>
       </div>
-      <div class="mode-switch" role="tablist">
-        <button class="mode active" data-mode="focus" data-min="25">Focus · 25</button>
-        <button class="mode" data-mode="short" data-min="5">Short · 5</button>
-        <button class="mode" data-mode="long" data-min="15">Long · 15</button>
+      <div class="mode-switch" role="tablist" aria-label="Timer mode">
+        <button type="button" class="mode active" data-mode="focus" data-min="25" data-label="Focus Session" role="tab" aria-selected="true">Focus · 25m</button>
+        <button type="button" class="mode" data-mode="short" data-min="5" data-label="Short Break" role="tab" aria-selected="false">Short Break · 5m</button>
+        <button type="button" class="mode" data-mode="long" data-min="15" data-label="Long Break" role="tab" aria-selected="false">Long Break · 15m</button>
       </div>
     </div>
 
@@ -28,27 +36,27 @@
                 stroke-dasharray="603.18" stroke-dashoffset="0"/>
       </svg>
       <div class="timer-center">
-        <div class="timer-label" id="timerLabel">Focus</div>
-        <div id="timer" class="timer-display">25:00</div>
+        <div class="timer-label" id="timerLabel">Focus Session</div>
+        <div id="timer" class="timer-display" aria-live="off">25:00</div>
         <div class="timer-meta">
-          <span class="pill" id="sessionPill">Session 1</span>
-          <span class="pill ghost" id="taskPill">No task selected</span>
+          <span class="pill" id="sessionPill">25 min goal</span>
+          <span class="pill ghost" id="taskPill" title="No task selected">No task selected</span>
         </div>
       </div>
     </div>
 
     <div class="timer-controls">
-      <button class="btn btn-primary" onclick="start()">
+      <button type="button" id="startBtn" class="btn btn-primary" onclick="start()">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-        Start
+        <span id="startBtnText">Start</span>
       </button>
-      <button class="btn btn-ghost" onclick="pause()">
+      <button type="button" id="pauseBtn" class="btn btn-secondary" onclick="pause()" disabled>
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
-        Pause
+        <span>Pause</span>
       </button>
-      <button class="btn btn-ghost" onclick="reset()">
+      <button type="button" id="resetBtn" class="btn btn-ghost" onclick="reset()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
-        Reset
+        <span>Reset</span>
       </button>
     </div>
   </div>
@@ -56,20 +64,26 @@
   <div class="card side-card">
     <div class="card-head">
       <div>
-        <div class="eyebrow">Current task</div>
+        <div class="eyebrow">Current focus</div>
         <h3 class="card-title">What are you working on?</h3>
+        <p class="card-sub">Link a task to automatically track completed Pomodoros.</p>
       </div>
     </div>
-    <label class="field-label" for="taskSelect">Active task</label>
-    <div class="select-wrap">
-      <select id="taskSelect"></select>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+
+    <div class="field">
+      <label class="field-label" for="taskSelect">Active task</label>
+      <div class="select-wrap">
+        <select id="taskSelect" aria-label="Select active task">
+          <option value="">Select a task (optional)</option>
+        </select>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+      </div>
     </div>
 
     <div class="mini-stats">
       <div class="mini">
         <div class="mini-num" id="todaySessions">0</div>
-        <div class="mini-lbl">Today's sessions</div>
+        <div class="mini-lbl">Sessions done</div>
       </div>
       <div class="mini">
         <div class="mini-num" id="todayMinutes">0m</div>
@@ -82,10 +96,10 @@
     </div>
 
     <div class="tip">
-      <div class="tip-ico">💡</div>
+      <div class="tip-ico" aria-hidden="true">💡</div>
       <div>
-        <strong>Tip</strong>
-        <p>Close distractions, set one clear outcome, and press Start. Short breaks every 25 minutes.</p>
+        <strong>Deep Work Tip</strong>
+        <p>Pick one task above, silence notifications, and commit to a single 25-minute sprint before taking a 5-minute break.</p>
       </div>
     </div>
   </div>
@@ -93,5 +107,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/js/timer.js"></script>
+<script src="/static/js/timer.js?v=6"></script>
 {% endblock %}

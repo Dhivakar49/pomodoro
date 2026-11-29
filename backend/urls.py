@@ -19,6 +19,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from backend import views
+from documents.views import ask_rag_question
 
 urlpatterns = [
     # Frontend Pages
@@ -34,6 +35,7 @@ urlpatterns = [
     path('api/pomodoro/', include('pomodoro.urls')),
     path('api/tasks/', include('tasks.urls')),
     path('api/documents/', include('documents.urls')),
+    path('api/rag/ask/', ask_rag_question, name='rag_ask'),
     path('api/analytics/', include('analytics.urls')),
 ]
 

@@ -1,162 +1,79 @@
-# Deploy FocusAI to Render
+# FocusAI — Local Development & Render Deployment Guide
 
-Complete guide to deploy your FocusAI Pomodoro app to Render.
+This guide explains how FocusAI runs in **Local Development** versus **Hosted Render Deployment**, including requirements for the local Ollama LLM (`llama3.2:3b`), `nomic-embed-text` embeddings, and persistent ChromaDB vector storage.
 
-## Prerequisites
+---
 
-1. GitHub account with your code pushed
-2. Render account (free tier works)
-3. OpenAI API key (or Hugging Face API key)
+## 1. Architecture & Feature Availability Matrix
 
-## Step 1: Create PostgreSQL Database on Render
+| Feature | Local Development (`127.0.0.1:8000`) | Render Hosted Web Service (`onrender.com`) | Notes |
+| :--- | :---: | :---: | :--- |
+| **Dashboard & Pomodoro Timer** | ✅ Full Support | ✅ Full Support | Backed by SQLite locally / PostgreSQL on Render |
+| **Task & Subject Management** | ✅ Full Support | ✅ Full Support | Priorities, due dates, Pomodoro tracking |
+| **Productivity Analytics** | ✅ Full Support | ✅ Full Support | Session, minute, and completed task metrics |
+| **Document Upload & Text Extraction** | ✅ Full Support | ✅ Full Support | Extracts text from `.pdf`, `.docx`, and `.txt` |
+| **User & Session Ownership Isolation** | ✅ Full Support | ✅ Full Support | Scoped via `Document.user` and `Document.session_key` |
+| **AI Summaries & Quizzes (`llama3.2:3b`)** | ✅ Full Support (Local Ollama) | ⚠️ Requires Remote `OLLAMA_BASE_URL` | Render containers cannot access your PC's `localhost:11434` |
+| **ChromaDB Indexing (`nomic-embed-text`)** | ✅ Full Support (Persistent Disk) | ⚠️ Requires Remote `OLLAMA_BASE_URL` + Persistent Disk | Render Free tier uses an ephemeral filesystem across deploys |
+| **Multi-turn RAG Chat (`/api/rag/ask/`)** | ✅ Full Support | ⚠️ Requires Remote `OLLAMA_BASE_URL` | Gracefully reports connection error if Ollama is unreachable |
 
-1. Go to [Render Dashboard](https://dashboard.render.com/)
-2. Click **New +** → **PostgreSQL**
-3. Configure:
-   - **Name**: `focusai-db`
-   - **Database**: `focusai`
-   - **User**: (auto-generated)
-   - **Region**: Choose closest to you
-   - **Plan**: Free
-4. Click **Create Database**
-5. **Important**: Copy the **Internal Database URL** (starts with `postgresql://`)
+> **Important:** A hosted Render container runs on Render's cloud servers. Setting `OLLAMA_BASE_URL=http://127.0.0.1:11434` on Render points to the Render container itself—**not** your local computer. If no Ollama server is reachable from Render, document uploads and text extraction will still succeed and save to the database, while AI summarization, quiz generation, and RAG chat will return a clean, graceful "Ollama server is unreachable" message without crashing the application.
 
-## Step 2: Create Web Service on Render
+---
 
-1. Click **New +** → **Web Service**
-2. Connect your GitHub repository: `https://github.com/Dhivakar49/pomodoro`
-3. Configure:
+## 2. Local Development Setup (Recommended for Full AI + RAG)
 
-### Basic Settings
-- **Name**: `focusai-pomodoro`
-- **Region**: Same as database
-- **Branch**: `main`
-- **Root Directory**: (leave empty)
-- **Runtime**: `Python 3`
+1. **Install and start Ollama locally:**
+   ```bash
+   ollama serve
+   ollama pull llama3.2:3b
+   ollama pull nomic-embed-text
+   ```
+2. **Configure `.env` in the project root:**
+   ```dotenv
+   DEBUG=True
+   SECRET_KEY=replace-with-a-secure-secret-key
+   OLLAMA_BASE_URL=http://127.0.0.1:11434
+   OLLAMA_MODEL=llama3.2:3b
+   OLLAMA_EMBED_MODEL=nomic-embed-text
+   CHROMA_COLLECTION_NAME=focusai_documents
+   RAG_MAX_DISTANCE=0.48
+   ```
+3. **Install dependencies and run migrations:**
+   ```bash
+   pip install -r requirements.txt
+   python manage.py migrate
+   python manage.py runserver
+   ```
+4. **Access FocusAI:**
+   Open `http://127.0.0.1:8000/uploads/` to upload PDF/DOCX/TXT notes, generate summaries & interactive quizzes, and ask multi-turn questions in **Ask Your Documents**.
+
+---
+
+## 3. Deploying to Render
+
+### Step 1: PostgreSQL Database
+1. In the [Render Dashboard](https://dashboard.render.com/), create a **PostgreSQL** instance (`focusai-db`).
+2. Copy the **Internal Database URL**.
+
+### Step 2: Web Service Configuration
 - **Build Command**: `./build.sh`
 - **Start Command**: `gunicorn backend.wsgi:application`
 
-### Advanced Settings - Environment Variables
+### Step 3: Environment Variables on Render
 
-Click **Add Environment Variable** for each:
+| Variable | Required | Value / Description |
+| :--- | :---: | :--- |
+| `PYTHON_VERSION` | Yes | `3.11.0` |
+| `DEBUG` | Yes | `False` |
+| `SECRET_KEY` | Yes | Long random Django secret key |
+| `DATABASE_URL` | Yes | Render PostgreSQL Internal Database URL |
+| `OLLAMA_BASE_URL` | Optional | Public/private URL of a remote Ollama server reachable by Render (defaults to `http://127.0.0.1:11434`) |
+| `OLLAMA_MODEL` | Optional | `llama3.2:3b` |
+| `OLLAMA_EMBED_MODEL` | Optional | `nomic-embed-text` |
+| `CHROMA_DB_DIR` | Optional | Path to mounted persistent disk (e.g. `/var/data/chroma_db`); defaults to `<BASE_DIR>/chroma_db` |
+| `RAG_MAX_DISTANCE` | Optional | `0.48` (cosine distance cutoff for RAG chunk relevance) |
 
-| Key | Value |
-|-----|-------|
-| `PYTHON_VERSION` | `3.11.0` |
-| `DEBUG` | `False` |
-| `SECRET_KEY` | Generate a new secret key* |
-| `DATABASE_URL` | Paste the Internal Database URL from Step 1 |
-| `OPENAI_API_KEY` | Your OpenAI API key |
-| `AI_PROVIDER` | `openai` |
-
-*Generate secret key with:
-```bash
-python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
-```
-
-### Plan
-- Select **Free** tier
-
-4. Click **Create Web Service**
-
-## Step 3: Wait for Deployment
-
-- First deployment takes 5-10 minutes
-- Watch the logs for any errors
-- Once you see "Starting gunicorn", your app is live!
-
-## Step 4: Access Your App
-
-Your app will be available at:
-```
-https://focusai-pomodoro.onrender.com
-```
-
-## Step 5: Update ALLOWED_HOSTS (Optional but Recommended)
-
-After deployment, update `backend/settings.py`:
-
-```python
-ALLOWED_HOSTS = ["focusai-pomodoro.onrender.com", "127.0.0.1", "localhost"]
-```
-
-Then commit and push:
-```bash
-git add backend/settings.py
-git commit -m "Update ALLOWED_HOSTS for production"
-git push origin main
-```
-
-Render will auto-redeploy.
-
-## Troubleshooting
-
-### Database Connection Errors
-- Verify `DATABASE_URL` is correctly set
-- Make sure it's the **Internal** URL, not External
-
-### Static Files Not Loading
-- Check build logs for `collectstatic` errors
-- Verify `STATIC_ROOT` is set in settings.py
-
-### 502 Bad Gateway
-- Check application logs in Render dashboard
-- Verify gunicorn command is correct
-- Ensure all dependencies in requirements.txt
-
-### Application Errors
-- Set `DEBUG=True` temporarily to see detailed errors
-- Check logs in Render dashboard
-- Remember to set `DEBUG=False` after debugging
-
-## Environment Variables Reference
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `DEBUG` | Yes | Set to `False` for production |
-| `SECRET_KEY` | Yes | Django secret key (keep secret!) |
-| `DATABASE_URL` | Yes | PostgreSQL connection string |
-| `OPENAI_API_KEY` | No | For AI summarization & quiz features |
-| `AI_PROVIDER` | No | `openai` or `huggingface` |
-| `HF_API_KEY` | No | Hugging Face API key (alternative to OpenAI) |
-
-## Free Tier Limitations
-
-- Database: 1GB storage, 97 hours/month uptime
-- Web Service: 750 hours/month, spins down after 15min inactivity
-- First request after spin-down takes ~30 seconds
-
-## Post-Deployment
-
-1. Create a superuser:
-   - Go to Render Shell (from your service dashboard)
-   - Run: `python manage.py createsuperuser`
-   
-2. Access admin panel:
-   - Visit: `https://focusai-pomodoro.onrender.com/admin`
-
-## Support
-
-For issues, check:
-- [Render Docs](https://render.com/docs)
-- [Django Deployment Checklist](https://docs.djangoproject.com/en/stable/howto/deployment/checklist/)
-
-## Note About OCR/Pytesseract
-
-This app uses `pytesseract` for OCR. If you experience issues:
-
-1. Add a `render.yaml` file to install Tesseract:
-
-```yaml
-services:
-  - type: web
-    name: focusai-pomodoro
-    env: python
-    buildCommand: |
-      apt-get update
-      apt-get install -y tesseract-ocr
-      ./build.sh
-    startCommand: gunicorn backend.wsgi:application
-```
-
-2. Or remove pytesseract dependency if not needed for your use case
+### Step 4: Enabling Remote AI & Persistent Vector Storage on Render (Optional)
+- **Remote Ollama Inference**: To use AI summarization, quizzes, and RAG on Render, host an Ollama instance with `llama3.2:3b` and `nomic-embed-text` on a cloud VM/GPU instance (or expose a dedicated Ollama host over a secure tunnel) and set `OLLAMA_BASE_URL` on Render to that endpoint URL.
+- **Persistent ChromaDB Storage**: Render's Free Web Service tier resets the local filesystem on redeploy/restart. To persist uploaded media files and the ChromaDB SQLite/HNSW index across restarts on Render, attach a **Render Persistent Disk** (e.g., mounted at `/var/data`) and set `CHROMA_DB_DIR=/var/data/chroma_db`.

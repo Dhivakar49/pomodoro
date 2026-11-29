@@ -40,3 +40,8 @@ Thumbs.db
 build/
 dist/
 *.egg-info/
+
+# Vector Database (ChromaDB)
+/chroma_db/
+chroma_db/
+/media/chroma_db/

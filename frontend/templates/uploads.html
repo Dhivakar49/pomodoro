@@ -6,25 +6,128 @@
     <div>
       <div class="eyebrow">Knowledge base</div>
       <h2 class="card-title">Upload a document</h2>
+      <p class="card-sub">Select a study document to preview its details, then click Upload &amp; Analyze to extract text, generate an AI summary &amp; quiz, and index for RAG Q&amp;A.</p>
     </div>
-    <span class="pill ghost">PDF · DOC · DOCX · TXT</span>
+    <span class="pill ghost">PDF · DOCX · TXT · Max 10 MB</span>
   </div>
 
-  <form id="uploadForm" enctype="multipart/form-data" class="dropzone">
-    <label for="fileInput" class="dz-inner">
-      <div class="dz-ico">
+  <!-- Upload Status / Error Banner -->
+  <div id="uploadStatusBanner" class="status-banner" style="display: none;" role="status" aria-live="polite">
+    <div class="status-banner-body">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      <span id="uploadStatusText"></span>
+    </div>
+    <button type="button" class="status-banner-close" onclick="document.getElementById('uploadStatusBanner').style.display='none'" aria-label="Dismiss notice">×</button>
+  </div>
+
+  <form id="uploadForm" enctype="multipart/form-data" class="dropzone" novalidate>
+    <label for="fileInput" id="dropzoneArea" class="dz-inner">
+      <div class="dz-ico" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="M17 8l-5-5-5 5"></path><path d="M12 3v12"></path></svg>
       </div>
-      <div class="dz-title">Drag & drop or <span>click to browse</span></div>
-      <div class="dz-sub">We'll extract, summarize, and generate quizzes with AI</div>
-      <input type="file" id="fileInput" name="file" accept=".pdf,.txt,.doc,.docx" hidden>
+      <div class="dz-title">Drag &amp; drop a file here or <span>click to browse</span></div>
+      <div class="dz-sub">Supports PDF (.pdf), Word (.docx), and Text (.txt) files up to 10 MB</div>
+      <input type="file" id="fileInput" name="file" accept=".pdf,.docx,.txt" hidden>
     </label>
+
+    <!-- Step 2: Selected File Preview Card (Shown before clicking Upload) -->
+    <div id="selectedFileCard" class="selected-file-card" style="display: none;" aria-live="polite">
+      <div class="selected-file-main">
+        <div class="selected-file-info">
+          <div id="selectedFileIcon" class="selected-file-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+          </div>
+          <div class="selected-file-text">
+            <div class="selected-file-eyebrow">Selected document</div>
+            <div id="selectedFileName" class="selected-file-name" title=""></div>
+            <div id="selectedFileMeta" class="selected-file-meta"></div>
+          </div>
+        </div>
+        <div class="selected-file-actions">
+          <button type="button" id="changeFileBtn" class="btn btn-secondary btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+            <span>Change file</span>
+          </button>
+          <button type="button" id="removeFileBtn" class="btn btn-danger btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            <span>Remove</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 4: Upload Progress Indicator (Visible while upload is running) -->
+      <div id="uploadProgressWrap" class="upload-progress-wrap" style="display: none;">
+        <div class="upload-progress-status">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="uploadProgressText">Uploading, extracting text, generating AI summary &amp; quiz, and indexing in ChromaDB…</span>
+        </div>
+        <div class="upload-progress-bar-indeterminate" role="progressbar" aria-label="Uploading and analyzing document"></div>
+      </div>
+    </div>
+
     <div class="dz-actions">
-      <button type="submit" class="btn btn-primary">
+      <span id="uploadActionHint" class="dz-hint">Select a file above to enable upload.</span>
+      <button type="submit" id="uploadSubmitBtn" class="btn btn-primary" disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"></path><path d="M5 12l7-7 7 7"></path></svg>
-        Upload & analyze
+        <span id="uploadSubmitBtnText">Upload &amp; Analyze</span>
       </button>
     </div>
+  </form>
+</div>
+
+<div class="card rag-chat-card" id="ragChatCard">
+  <div class="card-head rag-card-head">
+    <div>
+      <div class="eyebrow">AI Study Assistant · RAG</div>
+      <h2 class="card-title">Ask Your Documents</h2>
+      <p class="card-sub">Multi-turn Q&amp;A strictly grounded in your uploaded study notes with source citations.</p>
+    </div>
+    <div class="rag-head-controls">
+      <div class="rag-scope-control">
+        <label for="ragDocumentSelect" class="field-label">Search scope</label>
+        <div class="select-wrap rag-select-wrap">
+          <select id="ragDocumentSelect" aria-label="Select document scope">
+            <option value="">All My Documents</option>
+          </select>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+      </div>
+      <button type="button" id="ragClearChatBtn" class="btn btn-ghost btn-sm" style="height: 42px;" title="Clear conversation history" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path></svg>
+        <span>Clear chat</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="ragChatMessages" class="rag-chat-messages" role="log" aria-live="polite">
+    <div id="ragEmptyState" class="rag-empty-state">
+      <div class="rag-empty-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      </div>
+      <div class="rag-empty-title">Ask questions about your uploaded study notes</div>
+      <p class="rag-empty-sub">Select <strong>All My Documents</strong> or a specific file above, then ask any concept, definition, or follow-up question to get answers grounded in your notes.</p>
+      <div class="rag-starter-prompts">
+        <button type="button" class="rag-starter-chip" data-prompt="Summarize the main topics covered in my notes.">Summarize key topics</button>
+        <button type="button" class="rag-starter-chip" data-prompt="What are the most important definitions in this document?">Key definitions</button>
+        <button type="button" class="rag-starter-chip" data-prompt="Give me 3 review questions based on these notes.">Review questions</button>
+      </div>
+    </div>
+  </div>
+
+  <form id="ragChatForm" class="rag-chat-input-bar">
+    <div class="rag-input-wrap">
+      <textarea
+        id="ragQuestionInput"
+        rows="2"
+        maxlength="1000"
+        placeholder="Ask a question about your uploaded documents… (Enter to send, Shift+Enter for new line)"
+        aria-label="Question about your documents"
+      ></textarea>
+    </div>
+    <button type="submit" id="ragSendBtn" class="btn btn-primary rag-send-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      <span>Ask AI</span>
+    </button>
   </form>
 </div>
 
@@ -33,12 +136,14 @@
     <div>
       <div class="eyebrow">Library</div>
       <h2 class="card-title">Your documents</h2>
+      <p class="card-sub">Manage your uploaded files or click "Ask AI" on any document to scope your chat to that file.</p>
     </div>
+    <span class="badge badge-neutral" id="docLibraryCountBadge">0 files</span>
   </div>
   <div id="documentList" class="doc-list"></div>
 </div>
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/js/uploads.js"></script>
+<script src="/static/js/uploads.js?v=6"></script>
 {% endblock %}

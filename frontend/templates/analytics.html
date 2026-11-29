@@ -4,55 +4,66 @@
 <div id="stats" class="stat-grid">
   <div class="stat-card">
     <div class="stat-head">
-      <div class="stat-ico grad-1">
+      <div class="stat-ico grad-1" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
       </div>
-      <span class="trend up">▲ 12%</span>
+      <span class="badge badge-neutral" id="sessionsBadge">Pomodoros</span>
     </div>
     <h3>Total Sessions</h3>
     <p id="totalSessions">0</p>
-    <div class="stat-foot">vs last week</div>
+    <div class="stat-foot" id="sessionsFoot">Completed focus sprints</div>
   </div>
+
   <div class="stat-card">
     <div class="stat-head">
-      <div class="stat-ico grad-2">
+      <div class="stat-ico grad-2" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"></path></svg>
       </div>
-      <span class="trend up">▲ 8%</span>
+      <span class="badge badge-neutral" id="hoursBadge">0.0 hrs</span>
     </div>
     <h3>Total Minutes</h3>
     <p id="totalMinutes">0</p>
-    <div class="stat-foot">focused this month</div>
+    <div class="stat-foot" id="minutesFoot">Cumulative deep work time</div>
   </div>
+
   <div class="stat-card">
     <div class="stat-head">
-      <div class="stat-ico grad-3">
+      <div class="stat-ico grad-3" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
       </div>
-      <span class="trend down">▼ 3%</span>
+      <span class="badge badge-low" id="completionRateBadge">0% done</span>
     </div>
     <h3>Tasks Completed</h3>
     <p id="tasksCompleted">0</p>
-    <div class="stat-foot">across all projects</div>
+    <div class="stat-foot" id="tasksFoot">Across your task backlog</div>
   </div>
 </div>
 
-<div class="card">
-  <div class="card-head">
-    <div>
-      <div class="eyebrow">Insights</div>
-      <h2 class="card-title">Productivity overview</h2>
+<div class="analytics-panels">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="eyebrow">Task Execution</div>
+        <h2 class="card-title">Backlog &amp; Priority Breakdown</h2>
+        <p class="card-sub">Completion progress and priority distribution across your tasks.</p>
+      </div>
     </div>
-    <div class="chip-row">
-      <span class="chip active">7d</span>
-      <span class="chip">30d</span>
-      <span class="chip">90d</span>
-    </div>
+    <div id="taskBreakdown" class="breakdown-list"></div>
   </div>
-  <div id="chart" class="chart"></div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="eyebrow">Focus Distribution</div>
+        <h2 class="card-title">Sessions by Subject</h2>
+        <p class="card-sub">Logged Pomodoro sessions and focus minutes grouped by subject.</p>
+      </div>
+    </div>
+    <div id="subjectBreakdown" class="breakdown-list"></div>
+  </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/js/analytics.js"></script>
+<script src="/static/js/analytics.js?v=6"></script>
 {% endblock %}
