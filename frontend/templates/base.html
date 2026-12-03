@@ -1,22 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}FocusAI — Deep Work & AI Study Workspace{% endblock %}</title>
   <meta name="description" content="FocusAI — a modern Pomodoro timer, task manager, and AI study assistant.">
+  <meta name="privacyops-site-verification" content="pops-HEOkspSp5K9hMDU6e7hCrrPagTrIXeY2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="/static/css/style.css?v=6">
 </head>
+
 <body>
   <div class="app-shell">
     <aside class="sidebar" aria-label="Primary Sidebar">
       <div class="brand-row">
         <a href="/" class="brand">
           <div class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2"></path><path d="M9 2h6"></path></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <circle cx="12" cy="13" r="8"></circle>
+              <path d="M12 9v4l2 2"></path>
+              <path d="M9 2h6"></path>
+            </svg>
           </div>
           <div>
             <div class="brand-name">FocusAI</div>
@@ -28,19 +38,36 @@
       <div class="nav-section-label">Workspace</div>
       <nav class="nav" aria-label="Main Navigation">
         <a href="/" data-route="/" class="nav-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v5l3 2"></path>
+          </svg>
           <span>Focus Timer</span>
         </a>
         <a href="/tasks/" data-route="/tasks/" class="nav-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
           <span>Tasks</span>
         </a>
         <a href="/uploads/" data-route="/uploads/" class="nav-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M9 14l2 2 4-4"></path></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <path d="M14 2v6h6"></path>
+            <path d="M9 14l2 2 4-4"></path>
+          </svg>
           <span>Documents &amp; AI</span>
         </a>
         <a href="/analytics/" data-route="/analytics/" class="nav-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M7 15l4-4 4 4 5-6"></path></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M3 3v18h18"></path>
+            <path d="M7 15l4-4 4 4 5-6"></path>
+          </svg>
           <span>Analytics</span>
         </a>
       </nav>
@@ -52,7 +79,8 @@
             <span class="pro-badge" id="sidebarMinutesBadge">0m logged</span>
           </div>
           <div class="pro-value" id="streakBadge">0 sessions</div>
-          <div class="pro-bar" role="progressbar" aria-label="Daily focus goal progress"><span id="sidebarFocusBar" style="width: 0%"></span></div>
+          <div class="pro-bar" role="progressbar" aria-label="Daily focus goal progress"><span id="sidebarFocusBar"
+              style="width: 0%"></span></div>
           <div class="pro-hint" id="sidebarFocusHint">Complete a 25m Pomodoro to build momentum.</div>
         </div>
       </div>
@@ -65,16 +93,27 @@
           <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
         </div>
         <div class="top-actions">
-          <a href="/" id="topbarActiveTaskPill" class="active-task-banner-pill" style="display: none;" title="Click to return to Focus Timer">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+          <a href="/" id="topbarActiveTaskPill" class="active-task-banner-pill" style="display: none;"
+            title="Click to return to Focus Timer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 2"></path>
+            </svg>
             <span id="topbarActiveTaskText">Focusing</span>
           </a>
           <a href="/tasks/" class="quick-nav-btn" title="Manage Tasks">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
             <span>New Task</span>
           </a>
           <a href="/uploads/" class="quick-nav-btn" title="Upload Notes & Ask AI">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
             <span>Ask Documents</span>
           </a>
         </div>
@@ -101,7 +140,8 @@
   </div>
 
   <!-- Global Accessible Confirmation Modal -->
-  <div id="confirmModalBackdrop" class="modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+  <div id="confirmModalBackdrop" class="modal-backdrop" style="display: none;" role="dialog" aria-modal="true"
+    aria-labelledby="confirmModalTitle">
     <div class="modal-card">
       <h3 id="confirmModalTitle" class="modal-title">Confirm action</h3>
       <p id="confirmModalDesc" class="modal-desc">Are you sure you want to continue?</p>
@@ -113,7 +153,7 @@
   </div>
 
   <script>
-    (function(){
+    (function () {
       // 1. Highlight active navigation link
       const path = window.location.pathname;
       document.querySelectorAll('.nav-item').forEach(a => {
@@ -124,7 +164,7 @@
       });
 
       // 2. Sync active task indicator in topbar
-      window.syncTopbarActiveTask = function() {
+      window.syncTopbarActiveTask = function () {
         const pill = document.getElementById('topbarActiveTaskPill');
         const text = document.getElementById('topbarActiveTaskText');
         if (!pill || !text) return;
@@ -139,7 +179,7 @@
       window.syncTopbarActiveTask();
 
       // 3. Populate sidebar Focus Progress card from /api/analytics/
-      window.refreshSidebarStats = async function() {
+      window.refreshSidebarStats = async function () {
         try {
           const res = await fetch('/api/analytics/');
           if (!res.ok) return;
@@ -209,7 +249,7 @@
         });
       }
 
-      window.confirmAction = function(options) {
+      window.confirmAction = function (options) {
         if (!backdrop) {
           if (window.confirm(options.message || 'Are you sure?')) {
             if (typeof options.onConfirm === 'function') options.onConfirm();
@@ -227,4 +267,5 @@
   </script>
   {% block scripts %}{% endblock %}
 </body>
+
 </html>
